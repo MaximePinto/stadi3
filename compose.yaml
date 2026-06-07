@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stadi3-app
+    working_dir: /app
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: "mysql://stadi:stadi@database:3306/stadi3?serverVersion=mariadb-11.4.0&charset=utf8mb4"
+      MAILER_DSN: smtp://maildev:1025
+    depends_on:
+      database:
+        condition: service_healthy
+      maildev:
+        condition: service_started
+
+  database:
+    image: mariadb:11.4
+    container_name: stadi3-database
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_DATABASE: stadi3
+      MARIADB_USER: stadi
+      MARIADB_PASSWORD: stadi
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - database-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  maildev:
+    image: maildev/maildev
+    container_name: stadi3-maildev
+    ports:
+      - "1080:1080"
+      - "1025:1025"
+
+volumes:
+  database-data:
