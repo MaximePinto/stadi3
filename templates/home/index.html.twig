@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stadi3 – Accueil{% endblock %}
+
+{% block body %}
+<main class="p-8">
+    <h1 class="text-3xl font-bold mb-4">Bienvenue sur Stadi3</h1>
+    <p class="mb-8">Créateur de builds Overwatch 2 Stadium.</p>
+
+    <div data-controller="hello">
+        <p>Stimulus : <span data-hello-target="output">inactif</span></p>
+    </div>
+
+    {{ component('Counter') }}
+</main>
+{% endblock %}
